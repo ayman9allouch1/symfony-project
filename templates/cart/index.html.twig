@@ -1,0 +1,336 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Votre Panier{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    /* Background image for cart page */
+    .cart-page {
+        background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.95)), 
+                    url('{{ asset('images/cart-bg.jpg') }}');
+        background-size: cover;
+        background-attachment: fixed;
+        min-height: calc(100vh - 56px);
+        padding: 2rem 0;
+    }
+    
+    .cart-item {
+        transition: all 0.3s ease;
+        background-color: rgba(255, 255, 255, 0.95);
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+    
+    .cart-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .quantity-control {
+        display: flex;
+        align-items: center;
+    }
+    
+    .quantity-control button {
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--primary, #e67e22);
+        color: white;
+        border: none;
+        border-radius: 4px;
+        transition: all 0.2s;
+    }
+    
+    .quantity-control button:hover {
+        background-color: var(--primary-dark, #d35400);
+    }
+    
+    .quantity-control input {
+        width: 50px;
+        text-align: center;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        margin: 0 5px;
+    }
+    
+    .cart-summary {
+        background-color: rgba(255, 255, 255, 0.95);
+        border-radius: 8px;
+        padding: 25px;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    /* Price styling */
+    .price {
+        color: var(--primary, #e67e22);
+        font-weight: 600;
+        font-size: 1.1em;
+    }
+    
+    /* Button styling */
+    .btn-outline-primary {
+        color: var(--primary, #e67e22);
+        border-color: var(--primary, #e67e22);
+    }
+    
+    .btn-outline-primary:hover {
+        background-color: var(--primary, #e67e22);
+        border-color: var(--primary, #e67e22);
+    }
+    
+    .btn-primary {
+        background-color: var(--primary, #e67e22);
+        border-color: var(--primary, #e67e22);
+    }
+    
+    .btn-primary:hover {
+        background-color: var(--primary-dark, #d35400);
+        border-color: var(--primary-dark, #d35400);
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="cart-page">
+    <div class="container">
+        <h1 class="mb-4"><i class="fas fa-shopping-cart me-2"></i>Votre Panier</h1>
+    
+    {% if cart|length > 0 %}
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-primary text-white" style="background-color: var(--primary, #e67e22) !important; border-color: var(--primary-dark, #d35400);">
+                        <h5 class="mb-0">Articles ({{ itemCount }})</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Produit</th>
+                                    <th>Prix</th>
+                                    <th>Quantité</th>
+                                    <th>Total</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cart-items">
+                                {% for id, item in cart %}
+                                    <tr class="cart-item" data-product-id="{{ id }}">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                {% if item.image %}
+                                                    <img src="{{ item.image }}" alt="{{ item.name }}" class="img-thumbnail mr-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                                {% else %}
+                                                    <img src="/images/placeholder.jpg" alt="Placeholder" class="img-thumbnail mr-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                                {% endif %}
+                                                <span class="ml-2">{{ item.name }}</span>
+                                            </div>
+                                        </td>
+                                        <td>{{ item.price|number_format(2, ',', ' ') }} €</td>
+                                        <td>
+                                            <div class="quantity-control">
+                                                <button class="btn btn-sm btn-outline-secondary decrease-quantity" data-product-id="{{ id }}">-</button>
+                                                <input type="number" class="form-control mx-2 quantity-input" value="{{ item.quantity }}" min="1" data-product-id="{{ id }}">
+                                                <button class="btn btn-sm btn-outline-secondary increase-quantity" data-product-id="{{ id }}">+</button>
+                                            </div>
+                                        </td>
+                                        <td>{{ (item.price * item.quantity)|number_format(2, ',', ' ') }} €</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-danger remove-item" data-product-id="{{ id }}">
+                                                <i class="fas fa-trash"></i> Supprimer
+                                            </button>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <button id="clear-cart" class="btn btn-outline-danger">
+                        <i class="fas fa-trash"></i> Vider le panier
+                    </button>
+                    <a href="{{ path('app_products_page') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left"></i> Continuer mes achats
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="cart-summary">
+                    <h4 class="mb-3">Récapitulatif</h4>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Sous-total:</span>
+                        <span id="subtotal">{{ total|number_format(2, ',', ' ') }} €</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Frais de livraison:</span>
+                        <span id="shipping">Gratuit</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4 font-weight-bold">
+                        <span>Total:</span>
+                        <span id="total" class="text-primary">{{ total|number_format(2, ',', ' ') }} €</span>
+                    </div>
+                    <button id="checkout-button" class="btn btn-success btn-block">
+                        <i class="fas fa-credit-card"></i> Procéder au paiement
+                    </button>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <p>Votre panier est vide.</p>
+            <a href="{{ path('app_products_page') }}" class="btn btn-primary">
+                <i class="fas fa-shopping-cart"></i> Parcourir nos produits
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Fonction pour mettre à jour le panier via l'API
+    function updateCart(productId, quantity) {
+        fetch('/api/products/cart/update', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                productId: productId,
+                quantity: quantity
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Recharger la page pour afficher les changements
+                window.location.reload();
+            } else {
+                alert('Erreur: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Une erreur est survenue lors de la mise à jour du panier');
+        });
+    }
+
+    // Fonction pour supprimer un produit du panier
+    function removeFromCart(productId) {
+        fetch('/api/products/cart/remove', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                productId: productId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Recharger la page pour afficher les changements
+                window.location.reload();
+            } else {
+                alert('Erreur: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Une erreur est survenue lors de la suppression du produit');
+        });
+    }
+
+    // Fonction pour vider le panier
+    function clearCart() {
+        fetch('/api/products/cart/clear', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Recharger la page pour afficher les changements
+                window.location.reload();
+            } else {
+                alert('Erreur: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Une erreur est survenue lors de la suppression du panier');
+        });
+    }
+
+    // Gestionnaire d'événements pour les boutons d'augmentation de quantité
+    document.querySelectorAll('.increase-quantity').forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.getAttribute('data-product-id');
+            const input = document.querySelector(`.quantity-input[data-product-id="${productId}"]`);
+            input.value = parseInt(input.value) + 1;
+            updateCart(productId, parseInt(input.value));
+        });
+    });
+
+    // Gestionnaire d'événements pour les boutons de diminution de quantité
+    document.querySelectorAll('.decrease-quantity').forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.getAttribute('data-product-id');
+            const input = document.querySelector(`.quantity-input[data-product-id="${productId}"]`);
+            if (parseInt(input.value) > 1) {
+                input.value = parseInt(input.value) - 1;
+                updateCart(productId, parseInt(input.value));
+            }
+        });
+    });
+
+    // Gestionnaire d'événements pour les champs de saisie de quantité
+    document.querySelectorAll('.quantity-input').forEach(input => {
+        input.addEventListener('change', function() {
+            const productId = this.getAttribute('data-product-id');
+            const quantity = parseInt(this.value);
+            if (quantity >= 1) {
+                updateCart(productId, quantity);
+            } else {
+                this.value = 1;
+                updateCart(productId, 1);
+            }
+        });
+    });
+
+    // Gestionnaire d'événements pour les boutons de suppression
+    document.querySelectorAll('.remove-item').forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.getAttribute('data-product-id');
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce produit du panier ?')) {
+                removeFromCart(productId);
+            }
+        });
+    });
+
+    // Gestionnaire d'événements pour le bouton de vidage du panier
+    document.getElementById('clear-cart')?.addEventListener('click', function() {
+        if (confirm('Êtes-vous sûr de vouloir vider votre panier ?')) {
+            clearCart();
+        }
+    });
+
+    // Gestionnaire d'événements pour le bouton de paiement
+    document.getElementById('checkout-button')?.addEventListener('click', function() {
+        // Rediriger vers la page de paiement
+        window.location.href = '{{ path('app_checkout') }}';
+    });
+});
+</script>
+{% endblock %}

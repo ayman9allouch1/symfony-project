@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Verify Phone Number{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title mb-0">Phone Verification</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        A verification code has been sent to your phone number:
+                        <strong>{{ phoneNumber }}</strong>
+                    </div>
+
+                    <form method="post" class="mt-4">
+                        <div class="mb-4">
+                            <label for="otp" class="form-label">Enter Verification Code</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-key"></i></span>
+                                <input type="text" 
+                                       id="otp" 
+                                       name="otp" 
+                                       class="form-control form-control-lg text-center" 
+                                       required 
+                                       pattern="[0-9]{6}" 
+                                       maxlength="6"
+                                       placeholder="Enter 6-digit code"
+                                       autocomplete="off"
+                                       style="letter-spacing: 0.5em; font-size: 1.2em;">
+                            </div>
+                            <div class="form-text text-muted">
+                                Enter the 6-digit code we sent to your phone
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check-circle me-2"></i>Verify and Complete Registration
+                            </button>
+                            <a href="{{ path('app_register') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times-circle me-2"></i>Cancel Registration
+                            </a>
+                        </div>
+                    </form>
+
+                    <div class="mt-4 text-center">
+                        <p class="text-muted">
+                            <i class="fas fa-clock me-2"></i>Code expires in <span id="timer">10:00</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block javascripts %}
+<script>
+function startTimer(duration, display) {
+    var timer = duration, minutes, seconds;
+    var countdown = setInterval(function () {
+        minutes = parseInt(timer / 60, 10);
+        seconds = parseInt(timer % 60, 10);
+
+        minutes = minutes < 10 ? "0" + minutes : minutes;
+        seconds = seconds < 10 ? "0" + seconds : seconds;
+
+        display.textContent = minutes + ":" + seconds;
+
+        if (--timer < 0) {
+            clearInterval(countdown);
+            display.textContent = "Expired";
+            display.parentElement.classList.add("text-danger");
+        }
+    }, 1000);
+}
+
+window.onload = function () {
+    var tenMinutes = 60 * 10,
+        display = document.querySelector('#timer');
+    startTimer(tenMinutes, display);
+};
+</script>
+{% endblock %}
+{% endblock %}

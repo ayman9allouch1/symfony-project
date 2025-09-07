@@ -1,0 +1,94 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .hero-section {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('{{ asset('images/reg.jpg') }}');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+        }
+        .feature-box {
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .feature-box:hover {
+            transform: translateY(-10px);
+        }
+        .feature-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary, #e67e22);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            background: rgba(230, 126, 34, 0.1);
+            border-radius: 50%;
+            padding: 15px;
+        }
+        .feature-box:hover .feature-icon {
+            transform: scale(1.15) translateY(-5px);
+            background: rgba(230, 126, 34, 0.2);
+            box-shadow: 0 5px 15px rgba(230, 126, 34, 0.1);
+        }
+    </style>
+{% endblock %}
+
+{% block title %}Welcome to Our eCommerce Store{% endblock %}
+
+{% block body %}
+    <div class="hero-section text-center">
+        <div class="container">
+            <h1 class="display-4 mb-4">Welcome to Our eCommerce Store</h1>
+            <p class="lead mb-4">Discover amazing products at great prices</p>
+            {% if not app.user %}
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ path('app_login') }}" class="btn btn-primary btn-lg">Login</a>
+                    <a href="{{ path('app_register') }}" class="btn btn-outline-light btn-lg">Register</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="container my-5">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-box shadow-sm rounded">
+                    <div class="feature-icon">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <h3>Fast Delivery</h3>
+                    <p>Get your products delivered to your doorstep quickly and safely.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-box shadow-sm rounded">
+                    <div class="feature-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h3>Secure Payment</h3>
+                    <p>Your payments are secure with our trusted payment gateways.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-box shadow-sm rounded">
+                    <div class="feature-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3>24/7 Support</h3>
+                    <p>Our customer support team is always here to help you.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

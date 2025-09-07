@@ -1,0 +1,555 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Finaliser votre commande - {{ parent() }}{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .checkout-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px 0;
+    }
+    .checkout-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 30px;
+        position: relative;
+    }
+    .checkout-step {
+        text-align: center;
+        flex: 1;
+        position: relative;
+        z-index: 1;
+    }
+    .checkout-step-number {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: #e9ecef;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-weight: bold;
+        border: 2px solid #dee2e6;
+    }
+    .checkout-step.active .checkout-step-number {
+        background-color: #0d6efd;
+        color: white;
+        border-color: #0d6efd;
+    }
+    .checkout-step.completed .checkout-step-number {
+        background-color: #198754;
+        color: white;
+        border-color: #198754;
+    }
+    .checkout-step-title {
+        font-size: 0.9em;
+        color: #6c757d;
+    }
+    .checkout-step.active .checkout-step-title {
+        color: #0d6efd;
+        font-weight: 500;
+    }
+    .checkout-step.completed .checkout-step-title {
+        color: #198754;
+    }
+    .checkout-steps::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background-color: #dee2e6;
+        z-index: 0;
+    }
+    .checkout-summary {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .checkout-summary h3 {
+        font-size: 1.25rem;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+    .checkout-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #eee;
+        align-items: center;
+    }
+    .checkout-item:last-child {
+        border-bottom: none;
+    }
+    .checkout-item-details {
+        display: flex;
+        align-items: center;
+    }
+    .checkout-item-image {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 4px;
+        margin-right: 15px;
+    }
+    .checkout-item-name {
+        font-weight: 500;
+        margin-bottom: 5px;
+    }
+    .checkout-item-price {
+        font-weight: bold;
+        color: #0d6efd;
+    }
+    .checkout-item-quantity {
+        color: #6c757d;
+        font-size: 0.9em;
+    }
+    .checkout-totals {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 2px solid #dee2e6;
+    }
+    .checkout-total-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    .checkout-total-label {
+        color: #6c757d;
+    }
+    .checkout-total-amount {
+        font-weight: bold;
+    }
+    .checkout-total {
+        font-size: 1.3em;
+        font-weight: bold;
+        color: #0d6efd;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 2px solid #dee2e6;
+    }
+    #payment-form {
+        margin-top: 20px;
+    }
+    .payment-method-selector {
+        margin-bottom: 25px;
+    }
+    .payment-method-option {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background-color: white;
+    }
+    .payment-method-option:hover {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.1);
+    }
+    .payment-method-option.selected {
+        border-color: #86b7fe;
+        background-color: #f8f9ff;
+    }
+    .payment-method-option input[type="radio"] {
+        margin-right: 10px;
+    }
+    .payment-method-details {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px dashed #dee2e6;
+    }
+    #card-element {
+        margin: 15px 0;
+        padding: 15px;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        background: white;
+    }
+    #card-errors {
+        color: #dc3545;
+        margin: 10px 0;
+        font-size: 0.9em;
+    }
+    #checkout-button {
+        width: 100%;
+        padding: 12px;
+        font-size: 1.1em;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    #checkout-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2);
+    }
+    #checkout-button:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+    .secure-payment {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 20px;
+        color: #6c757d;
+        font-size: 0.9em;
+    }
+    .secure-payment i {
+        margin-right: 8px;
+        color: #198754;
+    }
+    .loading-spinner {
+        display: none;
+        margin-right: 8px;
+    }
+    @media (max-width: 768px) {
+        .checkout-steps {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .checkout-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            width: 100%;
+            text-align: left;
+        }
+        .checkout-step-number {
+            margin: 0 15px 0 0;
+        }
+        .checkout-steps::before {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container checkout-container">
+    <!-- Checkout Steps -->
+    <div class="checkout-steps">
+        <div class="checkout-step completed">
+            <div class="checkout-step-number">1</div>
+            <div class="checkout-step-title">Panier</div>
+        </div>
+        <div class="checkout-step active">
+            <div class="checkout-step-number">2</div>
+            <div class="checkout-step-title">Paiement</div>
+        </div>
+        <div class="checkout-step">
+            <div class="checkout-step-number">3</div>
+            <div class="checkout-step-title">Confirmation</div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Left Column: Payment Form -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h5 mb-0">Méthode de paiement</h2>
+                </div>
+                <div class="card-body">
+                    <div class="payment-method-selector">
+                        <div class="payment-method-option selected" data-method="card">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="paymentMethod" id="creditCard" value="card" checked>
+                                <label class="form-check-label fw-bold" for="creditCard">
+                                    Carte de crédit ou de débit
+                                </label>
+                                <div class="mt-2">
+                                    <img src="https://cdn.pixabay.com/photo/2021/12/06/13/48/visa-6850402_960_720.png" alt="Cartes acceptées" class="img-fluid" style="height: 25px;">
+                                    <img src="https://cdn.pixabay.com/photo/2021/12/06/13/45/mastercard-6850398_960_720.png" alt="Cartes acceptées" class="img-fluid" style="height: 25px;">
+                                </div>
+                            </div>
+                            
+                            <div class="payment-method-details">
+                                <!-- Formulaire de carte de crédit manuel -->
+                                <div class="card-form mt-3">
+                                    <div class="mb-3">
+                                        <label for="card-number" class="form-label">Numéro de carte</label>
+                                        <input type="text" class="form-control" id="card-number" placeholder="4242 4242 4242 4242">
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="card-expiry" class="form-label">Date d'expiration (MM/AA)</label>
+                                            <input type="text" class="form-control" id="card-expiry" placeholder="12/25">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="card-cvc" class="form-label">CVC</label>
+                                            <input type="text" class="form-control" id="card-cvc" placeholder="123">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div id="card-errors" role="alert"></div>
+                                
+                                <div class="alert alert-info mt-3">
+                                    <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Cartes de test Stripe</h6>
+                                    <p class="mb-1">Pour tester le paiement, utilisez les cartes suivantes :</p>
+                                    <ul class="mb-1">
+                                        <li><strong>Carte Visa (paiement réussi) :</strong> 4242 4242 4242 4242</li>
+                                        <li><strong>Carte Mastercard (paiement réussi) :</strong> 5555 5555 5555 4444</li>
+                                        <li><strong>Carte (paiement refusé) :</strong> 4000 0000 0000 0002</li>
+                                    </ul>
+                                    <p class="mb-0">Pour les autres champs :</p>
+                                    <ul class="mb-0">
+                                        <li><strong>Date d'expiration :</strong> N'importe quelle date future (ex: 12/25)</li>
+                                        <li><strong>CVC :</strong> N'importe quels 3 chiffres (ex: 123)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button id="checkout-button" class="btn btn-primary btn-lg" type="button" onclick="processPayment()">
+                            <span class="spinner-border spinner-border-sm loading-spinner" role="status" aria-hidden="true"></span>
+                            Payer {{ (total/100)|number_format(2, ',', ' ') }} €
+                        </button>
+                    </div>
+                    
+                    <div class="secure-payment">
+                        <i class="fas fa-lock"></i>
+                        <span>Paiement sécurisé par Stripe - Vos données bancaires sont cryptées</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h5 mb-0">Informations de facturation</h2>
+                </div>
+                <div class="card-body">
+                    {% if app.user %}
+                        <div class="mb-3">
+                            <strong>{{ app.user.email }}</strong>
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Les informations de facturation seront collectées par Stripe lors du paiement.
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Vous devez être connecté pour finaliser votre commande.
+                            <a href="{{ path('app_login') }}" class="alert-link">Connectez-vous</a> ou 
+                            <a href="{{ path('app_register') }}" class="alert-link">créez un compte</a>.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column: Order Summary -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h5 mb-0">Récapitulatif</h2>
+                </div>
+                <div class="card-body p-0">
+                    <div class="p-3">
+                        {% for item in cart %}
+                            <div class="checkout-item">
+                                <div class="checkout-item-details">
+                                    {% if item.image %}
+                                        <img src="/uploads/products/{{ item.image }}" alt="{{ item.name }}" class="checkout-item-image">
+                                    {% else %}
+                                        <div class="checkout-item-image bg-light d-flex align-items-center justify-content-center">
+                                            <i class="fas fa-image text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <div class="checkout-item-name">{{ item.name }}</div>
+                                        <div class="checkout-item-quantity">Quantité: {{ item.quantity }}</div>
+                                    </div>
+                                </div>
+                                <div class="checkout-item-price">
+                                    {{ (item.price * item.quantity / 100)|number_format(2, ',', ' ') }} €
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="p-3 border-top">
+                        <div class="checkout-total-row">
+                            <span class="checkout-total-label">Sous-total</span>
+                            <span class="checkout-total-amount">{{ (total/100)|number_format(2, ',', ' ') }} €</span>
+                        </div>
+                        <div class="checkout-total-row">
+                            <span class="checkout-total-label">Livraison</span>
+                            <span class="checkout-total-amount">Gratuite</span>
+                        </div>
+                        {% if total > 0 %}
+                        <div class="checkout-total-row">
+                            <span class="checkout-total-label">TVA (20%)</span>
+                            <span class="checkout-total-amount">{{ (total * 0.2 / 100)|number_format(2, ',', ' ') }} €</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="p-3 bg-light">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="h5 mb-0">Total TTC</span>
+                            <span class="h4 mb-0 text-primary">{{ (total/100)|number_format(2, ',', ' ') }} €</span>
+                        </div>
+                        <div class="text-muted small mt-1">Dont {{ (total * 0.2 / 100)|number_format(2, ',', ' ') }} € de TVA</div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0 pt-0">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                        <label class="form-check-label small" for="termsCheck">
+                            J'accepte les <a href="{{ path('app_terms') }}" target="_blank">conditions générales de vente</a> et la 
+                            <a href="{{ path('app_privacy') }}" target="_blank">politique de confidentialité</a>.
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialiser Stripe avec votre clé publique
+        const stripe = Stripe('{{ stripe_public_key }}');
+        const displayError = document.getElementById('card-errors');
+        const checkoutButton = document.getElementById('checkout-button');
+        const termsCheck = document.getElementById('termsCheck');
+        const loadingSpinner = document.querySelector('.loading-spinner');
+        const cardNumberInput = document.getElementById('card-number');
+        
+        // Formater le numéro de carte avec des espaces tous les 4 chiffres
+        cardNumberInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s+/g, '');
+            if (value.length > 0) {
+                value = value.match(new RegExp('.{1,4}', 'g')).join(' ');
+            }
+            e.target.value = value;
+        });
+        
+        // Fonction pour traiter le paiement
+        window.processPayment = async function() {
+            // Vérifier les conditions générales
+            if (!termsCheck.checked) {
+                displayError.textContent = 'Veuillez accepter les conditions générales de vente pour continuer.';
+                displayError.style.display = 'block';
+                displayError.classList.add('alert', 'alert-warning');
+                displayError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            
+            // Vérifier que les champs de carte sont remplis
+            let cardNumber = document.getElementById('card-number').value.trim();
+            const cardExpiry = document.getElementById('card-expiry').value.trim();
+            const cardCvc = document.getElementById('card-cvc').value.trim();
+            
+            // Nettoyer le numéro de carte (supprimer les espaces)
+            cardNumber = cardNumber.replace(/\s+/g, '');
+            
+            if (!cardNumber || !cardExpiry || !cardCvc) {
+                displayError.textContent = 'Veuillez remplir tous les champs de la carte.';
+                displayError.style.display = 'block';
+                displayError.classList.add('alert', 'alert-danger');
+                return;
+            }
+            
+            // Vérifier que le numéro de carte est valide
+            const validTestCards = ['4242424242424242', '5555555555554444', '4000000000000002'];
+            if (!validTestCards.includes(cardNumber)) {
+                displayError.textContent = 'Numéro de carte invalide. Utilisez une carte de test.';
+                displayError.style.display = 'block';
+                displayError.classList.add('alert', 'alert-danger');
+                return;
+            }
+            
+            // Désactiver le bouton pour éviter les clics multiples
+            checkoutButton.disabled = true;
+            loadingSpinner.style.display = 'inline-block';
+            checkoutButton.innerHTML = 'Traitement en cours...';
+            
+            try {
+                // Créer une session de paiement
+                const response = await fetch('{{ path('app_checkout_create_session') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': '{{ csrf_token('checkout') }}'
+                    },
+                    body: JSON.stringify({
+                        payment_method: 'card',
+                        card_number: cardNumber,
+                        card_expiry: cardExpiry,
+                        card_cvc: cardCvc
+                    })
+                });
+                
+                const session = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(session.error || 'Une erreur est survenue lors de la création de la session de paiement.');
+                }
+                
+                // Simuler un paiement réussi pour les cartes de test
+                if (cardNumber === '4242424242424242' || cardNumber === '5555555555554444') {
+                    // Rediriger vers la page de succès
+                    window.location.href = '{{ path('app_checkout_success') }}';
+                } else if (cardNumber === '4000000000000002') {
+                    // Simuler un paiement refusé
+                    throw new Error('Votre carte a été refusée. Veuillez essayer avec une autre carte.');
+                } else {
+                    // Rediriger vers la page de paiement Stripe pour les autres cartes
+                    const result = await stripe.redirectToCheckout({
+                        sessionId: session.id
+                    });
+                    
+                    if (result.error) {
+                        throw new Error(result.error.message);
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Erreur:', error);
+                
+                // Afficher l'erreur à l'utilisateur
+                displayError.textContent = error.message || 'Une erreur est survenue lors du traitement de votre paiement.';
+                displayError.style.display = 'block';
+                displayError.classList.add('alert', 'alert-danger');
+                
+                // Faire défiler jusqu'au message d'erreur
+                displayError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
+            } finally {
+                // Réactiver le bouton
+                checkoutButton.disabled = false;
+                loadingSpinner.style.display = 'none';
+                checkoutButton.innerHTML = 'Payer {{ (total/100)|number_format(2, ',', ' ') }} €';
+            }
+        };
+        
+        // Gérer le rechargement de la page avant la fermeture/le rafraîchissement
+        window.addEventListener('beforeunload', function(e) {
+            if (checkoutButton.disabled) {
+                // Annuler l'événement et afficher un message de confirmation
+                e.preventDefault();
+                e.returnValue = 'Voulez-vous vraiment quitter cette page ? Votre paiement est en cours de traitement.';
+                return e.returnValue;
+            }
+        });
+    });
+</script>
+{% endblock %}

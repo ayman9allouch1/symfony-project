@@ -1,0 +1,157 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des commandes - Admin{% endblock %}
+
+{% block body %}
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Gestion des commandes</h1>
+        </div>
+
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Liste des commandes</h6>
+                <div>
+                    <a href="{{ path('admin_dashboard') }}" class="btn btn-sm btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour au tableau de bord
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                {% for message in app.flashes('success') %}
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+                
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Client</th>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                                <tr>
+                                    <td>#{{ order.id }}</td>
+                                    <td>{{ order.user.email }}</td>
+                                    <td>{{ order.createdAt|date('d/m/Y H:i') }}</td>
+                                    <td>{{ order.total|number_format(2, ',', ' ') }} €</td>
+                                    <td>
+                                        {% if order.status == 'pending' %}
+                                            <span class="badge bg-warning">En attente</span>
+                                        {% elseif order.status == 'paid' %}
+                                            <span class="badge bg-success">Payée</span>
+                                        {% elseif order.status == 'shipped' %}
+                                            <span class="badge bg-info">Expédiée</span>
+                                        {% elseif order.status == 'delivered' %}
+                                            <span class="badge bg-primary">Livrée</span>
+                                        {% elseif order.status == 'cancelled' %}
+                                            <span class="badge bg-danger">Annulée</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-nowrap">
+                                        <a href="{{ path('admin_orders_show', {'id': order.id}) }}" class="btn btn-sm btn-primary" title="Voir la facture">
+                                            <i class="fas fa-file-invoice"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-danger delete-order" 
+                                                data-id="{{ order.id }}" 
+                                                data-bs-toggle="tooltip" 
+                                                title="Supprimer la commande">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                        <form id="delete-order-{{ order.id }}" 
+                                              action="{{ path('admin_orders_delete', {'id': order.id}) }}" 
+                                              method="POST" 
+                                              style="display: none;">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ order.id) }}">
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center">Aucune commande trouvée</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        $(document).ready(function() {
+            // Initialiser DataTables pour une meilleure expérience utilisateur
+            $('#dataTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/French.json"
+                },
+                "order": [[2, "desc"]], // Trier par date (colonne 2) par défaut
+                "pageLength": 25,
+                "columnDefs": [
+                    { "orderable": false, "targets": [5] } // Désactiver le tri sur la colonne des actions
+                ]
+            });
+
+            // Initialiser les tooltips
+            $('[data-bs-toggle="tooltip"]').tooltip();
+
+            // Gestion de la suppression d'une commande
+            $('.delete-order').on('click', function(e) {
+                e.preventDefault();
+                const orderId = $(this).data('id');
+                const orderNumber = $(this).closest('tr').find('td:first').text();
+                
+                // Créer une modale de confirmation
+                const modalHTML = `
+                    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header bg-danger text-white">
+                                    <h5 class="modal-title">Confirmer la suppression</h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>Êtes-vous sûr de vouloir supprimer la commande <strong>${orderNumber}</strong> ?</p>
+                                    <p class="text-danger"><i class="fas fa-exclamation-triangle"></i> Cette action est irréversible !</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                    <button type="button" class="btn btn-danger" id="confirmDelete">Supprimer</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                
+                // Ajouter la modale au DOM
+                $('body').append(modalHTML);
+                
+                // Afficher la modale
+                const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+                modal.show();
+                
+                // Gérer la confirmation de suppression
+                $('#confirmDelete').on('click', function() {
+                    // Soumettre le formulaire de suppression
+                    $(`#delete-order-${orderId}`).submit();
+                });
+                
+                // Nettoyer la modale après sa fermeture
+                $('#confirmDeleteModal').on('hidden.bs.modal', function () {
+                    $(this).remove();
+                });
+            });
+        });
+    </script>
+{% endblock %}

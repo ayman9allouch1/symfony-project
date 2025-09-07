@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Products Simple View{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1 class="mb-4">Products Simple View</h1>
+    
+    <div class="row">
+        {% for product in products %}
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-header">{{ product.name }}</div>
+                    <div class="card-body">
+                        {% if product.imageName %}
+                            <img src="{{ asset('uploads/products/' ~ product.imageName) }}" 
+                                 class="img-fluid mb-3" 
+                                 alt="{{ product.name }}"
+                                 style="max-height: 200px; width: 100%; object-fit: contain;">
+                        {% else %}
+                            <div class="bg-light text-center p-5 mb-3">No Image</div>
+                        {% endif %}
+                        
+                        <p><strong>Price:</strong> €{{ product.price|number_format(2) }}</p>
+                        <p><strong>Stock:</strong> {{ product.stock }}</p>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">No products available</div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

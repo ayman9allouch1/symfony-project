@@ -1,0 +1,176 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes commandes - {{ parent() }}{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .orders-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px 0;
+    }
+    .order-card {
+        margin-bottom: 20px;
+        transition: all 0.2s ease;
+    }
+    .order-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+    }
+    .order-id {
+        font-weight: 500;
+        color: #0d6efd;
+    }
+    .order-date {
+        color: #6c757d;
+        font-size: 0.9em;
+    }
+    .order-status {
+        font-size: 0.85em;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+    .status-pending {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+    .status-paid {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    .status-shipped {
+        background-color: #cce5ff;
+        color: #004085;
+    }
+    .status-delivered {
+        background-color: #d1e7dd;
+        color: #0f5132;
+    }
+    .status-cancelled {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+    .order-total {
+        font-weight: bold;
+        font-size: 1.1em;
+    }
+    .order-actions {
+        display: flex;
+        gap: 10px;
+    }
+    .empty-orders {
+        text-align: center;
+        padding: 50px 0;
+    }
+    .empty-orders-icon {
+        font-size: 3rem;
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container orders-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2">Mes commandes</h1>
+        <a href="{{ path('app_account') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Retour au compte
+        </a>
+    </div>
+    
+    {% if orders|length > 0 %}
+        {% for order in orders %}
+            <div class="card order-card">
+                <div class="order-header">
+                    <div>
+                        <span class="order-id">Commande #{{ order.id }}</span>
+                        <span class="ms-3 order-date">{{ order.createdAt|date('d/m/Y H:i') }}</span>
+                    </div>
+                    <div>
+                        {% set statusClass = 'status-' ~ order.status %}
+                        {% set statusLabel = {
+                            'pending': 'En attente',
+                            'paid': 'Payée',
+                            'shipped': 'Expédiée',
+                            'delivered': 'Livrée',
+                            'cancelled': 'Annulée'
+                        } %}
+                        <span class="order-status {{ statusClass }}">
+                            {{ statusLabel[order.status]|default(order.status|capitalize) }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h5 class="card-title mb-3">Détails de la commande</h5>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Produit</th>
+                                            <th class="text-center">Quantité</th>
+                                            <th class="text-end">Prix unitaire</th>
+                                            <th class="text-end">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in order.items %}
+                                            <tr>
+                                                <td>{{ item.product ? item.product.name : 'Produit indisponible' }}</td>
+                                                <td class="text-center">{{ item.quantity }}</td>
+                                                <td class="text-end">{{ item.price|number_format(2, ',', ' ') }} €</td>
+                                                <td class="text-end">{{ (item.price * item.quantity)|number_format(2, ',', ' ') }} €</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-4 d-flex flex-column justify-content-between">
+                            <div>
+                                <h5 class="card-title mb-3">Résumé</h5>
+                                <p class="mb-1"><strong>Total:</strong> <span class="order-total">{{ order.total|number_format(2, ',', ' ') }} €</span></p>
+                                <p class="mb-1"><strong>Articles:</strong> {{ order.items|length }}</p>
+                                <p class="mb-1"><strong>Date:</strong> {{ order.createdAt|date('d/m/Y H:i') }}</p>
+                            </div>
+                            <div class="order-actions mt-3">
+                                <a href="{{ path('app_account_order_show', {'id': order.id}) }}" class="btn btn-primary">
+                                    <i class="fas fa-eye me-1"></i> Détails
+                                </a>
+                                {% if order.status == 'paid' or order.status == 'shipped' or order.status == 'delivered' %}
+                                    <a href="{{ path('app_account_order_invoice', {'id': order.id}) }}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-file-invoice me-1"></i> Facture
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-orders">
+            <div class="empty-orders-icon">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <h3>Vous n'avez pas encore de commande</h3>
+            <p class="text-muted">Vos commandes apparaîtront ici une fois que vous aurez effectué un achat.</p>
+            <a href="{{ path('app_products') }}" class="btn btn-primary mt-3">
+                <i class="fas fa-shopping-cart me-2"></i>Découvrir nos produits
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

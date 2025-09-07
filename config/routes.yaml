@@ -1,0 +1,40 @@
+app_home:
+    path: /
+    controller: App\Controller\HomeController::index
+
+app_products:
+    path: /products
+    controller: App\Controller\ProductsController::index
+
+app_login:
+    path: /login
+    controller: App\Controller\SecurityController::login
+
+app_logout:
+    path: /logout
+    controller: App\Controller\SecurityController::logout
+
+api:
+    resource: '../src/Controller/Api'
+    type: annotation
+    prefix: /api
+
+kernel:
+    resource: '../src/Kernel.php'
+    type: annotation
+
+app_register:
+    path: /register
+    controller: App\Controller\RegistrationController::register
+
+app_verify_phone:
+    path: /verify/phone
+    controller: App\Controller\PhoneVerificationController::verifyPhone
+
+app_resend_otp:
+    path: /verify/phone/resend
+    controller: App\Controller\PhoneVerificationController::resendOtp
+
+app_verify_registration:
+    path: /register/verify
+    controller: App\Controller\RegistrationController::verifyRegistration

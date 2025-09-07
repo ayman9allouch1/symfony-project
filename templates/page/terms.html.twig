@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Conditions générales de vente - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <h1 class="mb-4">Conditions générales de vente</h1>
+            
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h4 mb-3">1. Introduction</h2>
+                    <p>Les présentes conditions générales de vente s'appliquent à toutes les commandes passées sur notre site e-commerce. En passant commande, vous acceptez ces conditions sans réserve.</p>
+                    
+                    <h2 class="h4 mb-3 mt-4">2. Commandes</h2>
+                    <p>Pour passer une commande, vous devez suivre le processus d'achat en ligne et procéder au paiement. Une commande n'est définitivement confirmée qu'après acceptation du paiement.</p>
+                    
+                    <h2 class="h4 mb-3 mt-4">3. Prix et paiement</h2>
+                    <p>Les prix sont indiqués en euros TTC. Le paiement s'effectue en ligne par carte bancaire via notre partenaire Stripe, qui assure la sécurité des transactions.</p>
+                    
+                    <h2 class="h4 mb-3 mt-4">4. Livraison</h2>
+                    <p>Les délais de livraison sont donnés à titre indicatif. Nous mettons tout en œuvre pour respecter ces délais, mais nous ne pouvons être tenus responsables des retards éventuels.</p>
+                    
+                    <h2 class="h4 mb-3 mt-4">5. Droit de rétractation</h2>
+                    <p>Conformément à la législation en vigueur, vous disposez d'un délai de 14 jours à compter de la réception de votre commande pour exercer votre droit de rétractation, sans avoir à justifier de motifs ni à payer de pénalités.</p>
+                    
+                    <h2 class="h4 mb-3 mt-4">6. Garanties</h2>
+                    <p>Tous nos produits bénéficient de la garantie légale de conformité et de la garantie contre les vices cachés.</p>
+                    
+                    <h2 class="h4 mb-3 mt-4">7. Protection des données personnelles</h2>
+                    <p>Nous collectons et traitons vos données personnelles conformément à notre politique de confidentialité, accessible sur notre site.</p>
+                    
+                    <h2 class="h4 mb-3 mt-4">8. Droit applicable et litiges</h2>
+                    <p>Les présentes conditions générales de vente sont soumises au droit français. En cas de litige, une solution amiable sera recherchée avant toute action judiciaire.</p>
+                    
+                    <div class="mt-4">
+                        <p><em>Dernière mise à jour : {{ "now"|date("d/m/Y") }}</em></p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Retour à l'accueil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

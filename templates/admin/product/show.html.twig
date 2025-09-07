@@ -1,0 +1,160 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }} - Admin{% endblock %}
+
+{% block body %}
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>{{ product.name }}</h1>
+            <div>
+                <a href="{{ path('admin_products_edit', {'id': product.id}) }}" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a href="{{ path('admin_products_index') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to list
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Product Details</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                {% if product.imageName %}
+                                    <img src="{{ vich_uploader_asset(product, 'imageFile') }}" 
+                                         alt="{{ product.name }}" 
+                                         class="img-fluid rounded mb-3">
+                                {% else %}
+                                    <div class="bg-light d-flex align-items-center justify-content-center" 
+                                         style="height: 200px; border: 1px dashed #ddd; border-radius: 4px;">
+                                        <span class="text-muted">No image</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-8">
+                                <table class="table table-bordered">
+                                    <tr>
+                                        <th style="width: 30%">ID</th>
+                                        <td>{{ product.id }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Name</th>
+                                        <td>{{ product.name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>SKU</th>
+                                        <td>{{ product.sku }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Category</th>
+                                        <td>
+                                            {% if product.category %}
+                                                <a href="{{ path('admin_categories_show', {'id': product.category.id}) }}">
+                                                    {{ product.category.name }}
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted">Uncategorized</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Price</th>
+                                        <td>€{{ product.price|number_format(2) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Stock</th>
+                                        <td>
+                                            <span class="badge {{ product.stock > 0 ? 'bg-success' : 'bg-danger' }}">
+                                                {{ product.stock }} in stock
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Created At</th>
+                                        <td>{{ product.createdAt|date('Y-m-d H:i:s') }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Updated At</th>
+                                        <td>{{ product.updatedAt ? product.updatedAt|date('Y-m-d H:i:s') : 'Never' }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <h5>Description</h5>
+                            <div class="border rounded p-3 bg-light">
+                                {{ product.description|nl2br }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-success">Inventory</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Stock Level</span>
+                                <span class="fw-bold">{{ product.stock }} units</span>
+                            </div>
+                            {% set stockPercentage = (product.stock / 100) * 100 %}
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar {{ product.stock > 10 ? 'bg-success' : 'bg-warning' }}" 
+                                     role="progressbar" 
+                                     style="width: {{ stockPercentage > 100 ? 100 : stockPercentage }}%" 
+                                     aria-valuenow="{{ product.stock }}" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100">
+                                    {{ product.stock }}
+                                </div>
+                            </div>
+                            <div class="form-text text-end">
+                                {% if product.stock < 5 %}
+                                    <span class="text-danger">Low stock level!</span>
+                                {% elseif product.stock == 0 %}
+                                    <span class="text-danger">Out of stock!</span>
+                                {% else %}
+                                    In stock
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a href="{{ path('admin_products_edit', {'id': product.id}) }}" class="btn btn-primary">
+                                <i class="fas fa-edit"></i> Update Inventory
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-danger">Danger Zone</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">
+                            Deleting this product will remove it from the system. This action cannot be undone.
+                        </p>
+                        <form method="post" action="{{ path('admin_products_delete', {'id': product.id}) }}" 
+                              onsubmit="return confirm('Are you sure you want to delete this product?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id) }}">
+                            <button class="btn btn-danger w-100">
+                                <i class="fas fa-trash"></i> Delete Product
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

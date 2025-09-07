@@ -1,0 +1,101 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon compte - {{ parent() }}{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .account-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px 0;
+    }
+    .account-card {
+        transition: all 0.2s ease;
+        margin-bottom: 20px;
+    }
+    .account-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .account-icon {
+        font-size: 2.5rem;
+        color: #0d6efd;
+        margin-bottom: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container account-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2">Mon compte</h1>
+        <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Retour à l'accueil
+        </a>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card account-card">
+                <div class="card-body text-center p-4">
+                    <div class="account-icon">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <h3 class="h5 mb-3">Mes commandes</h3>
+                    <p class="text-muted mb-4">Consultez l'historique et le statut de vos commandes</p>
+                    <a href="{{ path('app_account_orders') }}" class="btn btn-primary">
+                        <i class="fas fa-eye me-2"></i>Voir mes commandes
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card account-card">
+                <div class="card-body text-center p-4">
+                    <div class="account-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h3 class="h5 mb-3">Mon profil</h3>
+                    <p class="text-muted mb-4">Gérez vos informations personnelles</p>
+                    <a href="{{ path('app_home') }}" class="btn btn-primary">
+                        <i class="fas fa-edit me-2"></i>Modifier mon profil
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card account-card">
+                <div class="card-body text-center p-4">
+                    <div class="account-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h3 class="h5 mb-3">Mes favoris</h3>
+                    <p class="text-muted mb-4">Consultez vos produits préférés</p>
+                    <a href="{{ path('app_home') }}" class="btn btn-primary">
+                        <i class="fas fa-heart me-2"></i>Voir mes favoris
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mt-4">
+        <div class="card-header bg-white py-3">
+            <h2 class="h5 mb-0">Informations du compte</h2>
+        </div>
+        <div class="card-body">
+            <p><strong>Email:</strong> {{ app.user.email }}</p>
+            <p><strong>Membre depuis:</strong> {{ app.user.createdAt ? app.user.createdAt|date('d/m/Y') : 'Date non disponible' }}</p>
+            
+            <div class="mt-4">
+                <a href="{{ path('app_logout') }}" class="btn btn-outline-danger">
+                    <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
